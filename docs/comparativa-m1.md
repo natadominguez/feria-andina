@@ -16,7 +16,7 @@
 Acepté los primeros archivos generados tanto por copilot como por antigravity, en el caso de copilot corregí una dependencia que tiraba error "vitest" salía como no instalada. 
 
 ## Un caso borde que el prompt no contemplaba
-...
+Redondeo de valores.
 
 ## Para qué tarea usaría cada herramienta
-...
+Usaría copilot para el trabajo de día a día y antigravity para tareas más complejas y orquestación de agentes.
