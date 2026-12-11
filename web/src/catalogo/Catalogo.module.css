@@ -1,0 +1,10 @@
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.mensaje {
+  margin: 1rem 0;
+  color: #3d342d;
+}

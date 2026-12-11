@@ -1,0 +1,27 @@
+.tarjeta {
+  overflow: hidden;
+  border: 1px solid #ded5c9;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.detalle {
+  padding: 1rem;
+}
+
+.nombre {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.precio {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+}
