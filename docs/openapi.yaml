@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info:
+  title: Feria Andina API
+  version: 1.2.0
+paths:
+  /productos:
+    get:
+      summary: Lista los productos de una cooperativa
+      parameters:
+        - name: cooperativaId
+          in: query
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - name: pagina
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200': { description: Página de productos (20 por página) }
+        '400': { description: Parámetros inválidos }
