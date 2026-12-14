@@ -71,6 +71,15 @@ Todas las respuestas de error usan el mismo formato, por ejemplo:
 { "error": "Stock insuficiente para el producto 42" }
 ```
 
+### Tests de integración de pedidos
+
+Los tests de integración de `POST /pedidos` usan PostgreSQL y crean un esquema
+aislado por caso a partir de `api/schema.sql`; al terminar, eliminan únicamente
+ese esquema. Configura `TEST_DATABASE_URL` para apuntar a una base de prueba con
+permisos para crear y eliminar esquemas, y ejecútalos con `npm run test:integration`
+dentro de `api/`. Sin esa variable, los tres casos se muestran como omitidos
+cuando se ejecuta la suite general.
+
 La creación valida todas las líneas y descuenta stock en una única transacción; si una línea falla, no se crea el pedido ni se modifica el stock. El pedido comienza en `recibido`; el cliente no envía ese estado ni precios. El estado solo puede avanzar `recibido` → `preparado` → `entregado`; no se permiten saltos, repeticiones ni retrocesos. No se incluyen pagos ni envíos.
 
 Ejemplo de respuesta exitosa de creación o consulta:
