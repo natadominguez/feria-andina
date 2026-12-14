@@ -35,6 +35,7 @@ Las rutas requieren una sesión autenticada. La API espera que un middleware ext
 
 | Método y ruta | Body | Éxito | Errores |
 |---|---|---|---|
+| `GET /productos?cooperativaId=15&pagina=1` | Sin body. `cooperativaId` es obligatorio; `pagina` es opcional y comienza en `1`. | `200 OK`: lista de productos activos con `id`, `nombre`, `precio`, `stock` y `descripcion` cuando existe. Devuelve 20 por página, ordenados por nombre e ID. | `400`: `cooperativaId` o `pagina` inválidos. |
 | `GET /cooperativas/{id}/productores` | Sin body. Requiere sesión autenticada de la cooperativa indicada. | `200 OK`: lista de productores ordenada por apellido y nombre; puede estar vacía. Incluye datos de contacto y estado `activo`. | `400`: ID inválido. `401`: falta autenticación. `403`: el usuario no es la cooperativa solicitada. `404`: la cooperativa autenticada no existe. |
 | `POST /pedidos` | `{"cooperativaId": 15, "items": [{"productoId": 42, "cantidad": 2}]}` | `201 Created`: pedido creado con `estado: "recibido"`, sus líneas, `total` y `createdAt`. El precio se toma del catálogo, no del body. | `400`: body inválido, lista vacía o producto repetido. `401`: falta autenticación. `403`: el usuario no es comprador. `404`: cooperativa o producto inexistente. `409`: producto de otra cooperativa, inactivo o stock insuficiente. |
 | `GET /pedidos/{pedidoId}` | Sin body. | `200 OK`: pedido con sus líneas, total y fecha de creación. | `400`: ID inválido. `401`: falta autenticación. `403`: el usuario no tiene acceso; actualmente no se puede verificar la propiedad del comprador. `404`: pedido inexistente. |
@@ -44,6 +45,7 @@ Las rutas requieren una sesión autenticada. La API espera que un middleware ext
 
 | Endpoint | Validación | Código HTTP |
 |---|---|---|
+| `GET /productos` | `cooperativaId` es obligatorio y ambos parámetros deben ser enteros positivos seguros; `pagina` comienza en `1` y el offset no puede exceder el rango seguro. | `400 Bad Request` |
 | `GET /cooperativas/{id}/productores` | No hay sesión autenticada. | `401 Unauthorized` |
 | `GET /cooperativas/{id}/productores` | `id` no es un entero positivo seguro. | `400 Bad Request` |
 | `GET /cooperativas/{id}/productores` | El usuario no tiene rol cooperativa o intenta consultar otra cooperativa. | `403 Forbidden` |
