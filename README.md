@@ -1,7 +1,9 @@
-# Feria Andina
+# Manos de la Quebrada
 
-API de catálogo y pedidos para una feria de cooperativas, más módulos de
-interfaz React/TypeScript para el catálogo.
+Proyecto para la cooperativa **Manos de la Quebrada**: una API de catálogo y
+pedidos, junto con módulos de interfaz React/TypeScript para consultar
+productos. El objetivo es facilitar la gestión de sus productos, stock y
+pedidos.
 
 ## Requisitos
 
@@ -38,7 +40,7 @@ cooperativa para usarlo en la siguiente sección:
 ```sql
 WITH cooperativa AS (
   INSERT INTO cooperativas (nombre)
-  VALUES ('Cooperativa de ejemplo')
+  VALUES ('Manos de la Quebrada')
   RETURNING id
 )
 INSERT INTO productos (cooperativa_id, nombre, descripcion, precio, stock)
@@ -123,8 +125,16 @@ pueden ejecutar con los comandos anteriores.
   no integra un middleware de autenticación, así que las rutas protegidas
   responden `401` al ejecutarlas con `npm start`. Las pruebas inyectan una
   identidad de prueba.
+- El login de cooperativas y compradores, el panel de ventas y el flujo de
+  pedidos de punta a punta todavía están pendientes.
 - El contrato completo está en [docs/openapi.yaml](docs/openapi.yaml) y la
   descripción de pedidos en [docs/api-pedidos.md](docs/api-pedidos.md).
+
+## Próximos pasos
+
+Completar las funciones del MVP —autenticación simple para cooperativas y
+compradores, gestión de productos y stock, y panel de ventas— y, fuera del MVP,
+evaluar pagos en línea, envíos con seguimiento, notificaciones y una app nativa.
 
 ## Ayuda rápida
 
