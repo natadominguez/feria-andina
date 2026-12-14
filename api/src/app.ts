@@ -5,6 +5,7 @@ import express, {
 import type { Pool } from "pg";
 import { crearRutasCooperativas } from "./routes/cooperativas-routes.js";
 import { crearRutasPedidos } from "./routes/pedido-routes.js";
+import { crearRutasProductos } from "./routes/productos-routes.js";
 
 export function crearApp(
   pool: Pool,
@@ -13,6 +14,7 @@ export function crearApp(
   const app = express();
 
   app.use(express.json());
+  app.use("/productos", crearRutasProductos(pool));
   app.use("/cooperativas", autenticar, crearRutasCooperativas(pool));
   app.use("/pedidos", autenticar, crearRutasPedidos(pool));
   app.use(manejarErrores);
