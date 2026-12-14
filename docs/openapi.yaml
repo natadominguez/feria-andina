@@ -56,8 +56,20 @@ paths:
           in: query
           schema: { type: integer, minimum: 1, default: 1 }
       responses:
-        '200': { description: Página de productos (20 por página) }
-        '400': { description: Parámetros inválidos }
+        '200':
+          description: Página de productos activos (20 por página)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductoCatalogo'
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /pedidos:
     post:
       summary: Crea un pedido y descuenta el stock de forma atómica
@@ -214,6 +226,24 @@ components:
       required: true
       schema: { type: integer, minimum: 1 }
   schemas:
+    ProductoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, precio, stock]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        precio:
+          type: number
+          minimum: 0
+        stock:
+          type: integer
+          minimum: 0
     Productor:
       type: object
       additionalProperties: false
