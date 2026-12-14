@@ -24,6 +24,13 @@ export function TarjetaProducto({ producto }: TarjetaProductoProps) {
             currency: "ARS",
           })}
         </p>
+        {producto.stock === 0 ? (
+          <p className={estilos.sinStock} role="status">
+            Sin stock
+          </p>
+        ) : (
+          <p className={estilos.stock}>Stock: {producto.stock}</p>
+        )}
       </div>
     </article>
   );
