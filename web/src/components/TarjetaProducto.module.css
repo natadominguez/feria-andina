@@ -25,3 +25,13 @@
   margin: 0.75rem 0 0;
   font-weight: 700;
 }
+
+.stock,
+.sinStock {
+  margin: 0.5rem 0 0;
+}
+
+.sinStock {
+  color: #8a2f20;
+  font-weight: 700;
+}
