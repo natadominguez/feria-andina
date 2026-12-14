@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info:
+  title: Feria Andina API
+  version: 1.2.0
+paths:
+  /cooperativas/{id}/productores:
+    get:
+      summary: Lista los productores de la cooperativa autenticada
+      description: Requiere sesión autenticada y rol cooperativa. Solo permite consultar los productores propios.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CooperativaId'
+      responses:
+        '200':
+          description: Lista de productores; puede estar vacía
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Productor'
+        '400':
+          description: ID de cooperativa inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es la cooperativa solicitada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: La cooperativa autenticada no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /productos:
+    get:
+      summary: Lista los productos de una cooperativa
+      parameters:
+        - name: cooperativaId
+          in: query
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - name: pagina
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Página de productos activos (20 por página)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductoCatalogo'
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /pedidos:
+    post:
+      summary: Crea un pedido y descuenta el stock de forma atómica
+      description: Requiere sesión autenticada. El cliente no envía precios ni estado inicial; el pedido comienza como recibido.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearPedido'
+      responses:
+        '201':
+          description: Pedido creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: Body inválido, IDs o cantidades no positivos, items vacío o productoId repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario autenticado no tiene rol comprador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Cooperativa o producto inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Producto de otra cooperativa, inactivo o stock insuficiente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /pedidos/{pedidoId}:
+    get:
+      summary: Consulta un pedido y sus líneas
+      description: Requiere sesión autenticada. Por ahora solo pueden consultar las cooperativas; falta relacionar compradores con sus pedidos.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PedidoId'
+      responses:
+        '200':
+          description: Pedido consultado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no tiene acceso al pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Pedido inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /pedidos/{pedidoId}/estado:
+    patch:
+      summary: Avanza el estado de un pedido de la cooperativa autenticada
+      description: Solo permite avanzar recibido a preparado y preparado a entregado.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PedidoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambiarEstadoPedido'
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: ID o estado inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: La cooperativa autenticada no es dueña del pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Pedido inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Transición de estado no permitida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    CooperativaId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    PedidoId:
+      name: pedidoId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    ProductoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, precio, stock]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        precio:
+          type: number
+          minimum: 0
+        stock:
+          type: integer
+          minimum: 0
+    Productor:
+      type: object
+      additionalProperties: false
+      required: [id, cooperativaId, nombre, apellido, telefono, localidad, activo, createdAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        cooperativaId:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        apellido:
+          type: string
+        telefono:
+          type: [string, 'null']
+        localidad:
+          type: [string, 'null']
+        activo:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    CrearPedido:
+      type: object
+      additionalProperties: false
+      required: [cooperativaId, items]
+      properties:
+        cooperativaId:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          minItems: 1
+          description: No se admiten productoId repetidos; se valida en la aplicación.
+          items:
+            type: object
+            additionalProperties: false
+            required: [productoId, cantidad]
+            properties:
+              productoId:
+                type: integer
+                minimum: 1
+              cantidad:
+                type: integer
+                minimum: 1
+    CambiarEstadoPedido:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      properties:
+        estado:
+          type: string
+          enum: [preparado, entregado]
+    Pedido:
+      type: object
+      required: [id, cooperativaId, estado, items, total, createdAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        cooperativaId:
+          type: integer
+          minimum: 1
+        estado:
+          type: string
+          enum: [recibido, preparado, entregado]
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [productoId, cantidad, precioUnitario]
+            properties:
+              productoId:
+                type: integer
+                minimum: 1
+              cantidad:
+                type: integer
+                minimum: 1
+              precioUnitario:
+                type: number
+                minimum: 0
+        total:
+          type: number
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string

@@ -2,7 +2,7 @@
 
 ## Stack
 - Front: React + TypeScript + Redux Toolkit (carpeta /web)
-- Back: Node + Express + PostgreSQL (carpeta /api)
+- Back: Node + Express + PostgreSQL (carpeta /api) + SQL con consultas parametrizadas + Vitest, Testing Library y Supertest + GitHub Actions
 
 ## Comandos
 - Instalar dependencias: npm install

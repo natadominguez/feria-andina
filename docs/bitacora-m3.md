@@ -1,0 +1,19 @@
+# Bitácora M3 · Catálogo de Feria Andina
+
+## Herramienta usada
+…
+
+## Decisiones sobre el código de la IA
+### 1. [qué propuso]
+- Decisión: 🟢 aceptar / 🟡 ajustar / 🔴 descartar
+- Por qué: …
+- Qué cambié: …
+
+### 2. …
+### 3. …
+
+## Prueba de los tests
+Qué rompí a propósito y qué test falló.
+
+## Lo que sumaría al AGENTS.md
+…
