@@ -14,13 +14,13 @@ Copilot
 HTTP + { error: string }) para crear un pedido, consultarlo y cambiar su estado.
 Restricciones: solo lo necesario para el MVP; nada de pagos ni envíos.
 Formato: una tabla en Markdown, lista para agregar a docs/api-pedidos.md.
-- Qué revisé: …
-- Qué corregí y por qué: …
+- Qué revisé: las relaciones que sean las correctas.
+- Qué corregí y por qué: en este caso no corregí nada porque la respuesta que me dió fue la correcta.
 
 ### Paso 3 · Estructura en Express
 - Prompt: Crea las carpetas de rutas, controladores, servicios y validaciones en Express.
-- Qué revisé: …
-- Qué corregí y por qué: …
+- Qué revisé: revisé que la estructura sea la correcta.
+- Qué corregí y por qué: corregí la estructura porque estaba creando una carpeta pedidos y dentro de ella las carpetas pedidas en el prompt anterior.
 
 ### Paso 4 · Validaciones y errores
 - Prompt: Revisa qué se valida en cada endpoint del paso 2 y con qué código HTTP responde.
