@@ -32,10 +32,11 @@ psql -U postgres -d feria_andina -f api/schema.sql
 ```
 
 Si tu usuario o instalación son distintos, adapta los parámetros de conexión.
-El esquema está en [api/schema.sql](api/schema.sql).
+El esquema está en [api/schema.sql](api/schema.sql). Se puede volver a ejecutar
+para crear las tablas nuevas de usuarios y sesiones en una base existente.
 
 Opcionalmente, carga un producto de ejemplo. La consulta devuelve el ID de la
-cooperativa para usarlo en la siguiente sección:
+cooperativa, útil para asociar pedidos:
 
 ```sql
 WITH cooperativa AS (
@@ -50,6 +51,10 @@ RETURNING cooperativa_id;
 ```
 
 ## 3. Instalar y arrancar la API
+
+La plantilla [.env.example](.env.example) muestra las variables disponibles.
+La API no carga archivos `.env`: define las variables en el proceso que la
+inicia, como en los ejemplos siguientes.
 
 En PowerShell, desde la raíz del repositorio:
 
@@ -66,15 +71,15 @@ estar definida en el proceso que inicia la API; el proyecto no carga archivos
 `.env`. No compartas ni subas credenciales. La API escucha en el puerto `3000`
 por defecto; puedes definir `PORT` antes de `npm start` para usar otro.
 
-Con el ID de cooperativa devuelto al cargar el producto, prueba el catálogo en
-otra terminal:
+Prueba el catálogo global en otra terminal, o filtra por nombre:
 
 ```powershell
-Invoke-RestMethod "http://localhost:3000/productos?cooperativaId=1&pagina=1"
+Invoke-RestMethod "http://localhost:3000/productos?pagina=1&nombre=miel"
 ```
 
-Reemplaza `1` si la inserción devolvió otro ID. El endpoint responde hasta 20
-productos activos por página.
+El endpoint responde hasta 20 productos activos por página, incluyendo la
+cooperativa de origen de cada producto. `cooperativaId` sigue disponible como
+filtro opcional.
 
 ## 4. Ejecutar las pruebas
 
@@ -88,7 +93,8 @@ npm run typecheck
 ```
 
 `npm test` compila la API y ejecuta las pruebas. Los tests de integración de
-`POST /pedidos` necesitan una base de prueba separada. Créala vacía:
+los pedidos y el resumen de ventas necesitan una base de prueba separada. Créala
+vacía:
 
 ```powershell
 createdb -U postgres feria_andina_test
@@ -98,8 +104,8 @@ npm run test:integration
 
 La suite crea un esquema temporal por caso desde `api/schema.sql` y lo elimina
 al finalizar; el usuario de la base necesita permisos para crear y eliminar
-esquemas. Si `TEST_DATABASE_URL` no está definida, los tres casos de integración
-se muestran como omitidos al ejecutar `npm test`.
+esquemas. Si `TEST_DATABASE_URL` no está definida, los casos de integración se
+muestran como omitidos al ejecutar `npm test`.
 
 Para las pruebas y el chequeo de tipos del front:
 
@@ -110,31 +116,51 @@ npm test
 npm run typecheck
 ```
 
+## 5. Abrir el catálogo web
+
+Con PostgreSQL y la API ya levantados en otra terminal, desde la raíz del
+repositorio inicia el front:
+
+```powershell
+Set-Location web
+npm ci
+npm run dev
+```
+
+Abre la dirección que muestra Vite (por defecto `http://localhost:5173`). Para
+la demo, entra en **Ingresar → Crear cuenta**, elige **Cooperativa** y completa
+el formulario. En **Mi cuenta** verás el ID de la cooperativa y podrás agregar,
+editar y dar de baja sus productos. En **Catálogo**, se muestran productos de
+todas las cooperativas y puedes buscarlos por nombre. Para comprar, cierra la
+sesión de cooperativa y crea una cuenta con rol **Comprador**. Los pedidos
+incluyen productos de una sola cooperativa; si el stock cambió, se rechazan y
+el carrito se conserva. Al volver a **Mi cuenta** como cooperativa, el panel de
+ventas muestra los totales por producto y por mes.
+
+El servidor de desarrollo redirige las solicitudes `/api` a la API local en
+`http://localhost:3000`.
+
 ## Estado actual del front
 
-`web/` contiene tipos, store, hooks, catálogo y componentes, además de pruebas.
-Actualmente no incluye `index.html`, un punto de entrada como `src/main.tsx` ni
-scripts `dev`/`build`; por eso todavía no se puede levantar una aplicación web en
-el navegador con este repositorio. Sus pruebas y el chequeo de tipos sí se
-pueden ejecutar con los comandos anteriores.
+`web/` incluye una aplicación React para consultar el catálogo, registrar e
+iniciar sesión como cooperativa o comprador, buscar productos de todas las
+cooperativas, gestionar los productos propios de una cooperativa y consultar
+sus ventas por producto y por mes. Los compradores pueden armar y confirmar
+pedidos desde el catálogo.
 
 ## Limitaciones conocidas de la API
 
 - `GET /productos` está disponible sin sesión.
-- Las rutas de pedidos y productores requieren `req.usuario`. El servidor actual
-  no integra un middleware de autenticación, así que las rutas protegidas
-  responden `401` al ejecutarlas con `npm start`. Las pruebas inyectan una
-  identidad de prueba.
-- El login de cooperativas y compradores, el panel de ventas y el flujo de
-  pedidos de punta a punta todavía están pendientes.
+- Los pedidos creados todavía no están asociados a la cuenta del comprador, por
+  lo que no hay historial de compras.
 - El contrato completo está en [docs/openapi.yaml](docs/openapi.yaml) y la
   descripción de pedidos en [docs/api-pedidos.md](docs/api-pedidos.md).
 
 ## Próximos pasos
 
-Completar las funciones del MVP —autenticación simple para cooperativas y
-compradores, gestión de productos y stock, y panel de ventas— y, fuera del MVP,
-evaluar pagos en línea, envíos con seguimiento, notificaciones y una app nativa.
+Completar las funciones restantes del MVP, como el historial de compras y la
+asociación de compradores con sus pedidos. Fuera del MVP, evaluar pagos en
+línea, envíos con seguimiento, notificaciones y una app nativa.
 
 ## Ayuda rápida
 
