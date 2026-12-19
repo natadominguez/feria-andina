@@ -3,20 +3,24 @@ import express, {
   type RequestHandler,
 } from "express";
 import type { Pool } from "pg";
+import { crearMiddlewareAutenticacion } from "./autenticacion-middleware.js";
+import { crearRutasAutenticacion } from "./routes/autenticacion-routes.js";
 import { crearRutasCooperativas } from "./routes/cooperativas-routes.js";
 import { crearRutasPedidos } from "./routes/pedido-routes.js";
 import { crearRutasProductos } from "./routes/productos-routes.js";
 
 export function crearApp(
   pool: Pool,
-  autenticar: RequestHandler = (_request, _response, next) => next(),
+  autenticar?: RequestHandler,
 ) {
   const app = express();
+  const autenticarSesion = autenticar ?? crearMiddlewareAutenticacion(pool);
 
   app.use(express.json());
+  app.use("/autenticacion", crearRutasAutenticacion(pool, autenticarSesion));
   app.use("/productos", crearRutasProductos(pool));
-  app.use("/cooperativas", autenticar, crearRutasCooperativas(pool));
-  app.use("/pedidos", autenticar, crearRutasPedidos(pool));
+  app.use("/cooperativas", autenticarSesion, crearRutasCooperativas(pool));
+  app.use("/pedidos", autenticarSesion, crearRutasPedidos(pool));
   app.use(manejarErrores);
 
   return app;
