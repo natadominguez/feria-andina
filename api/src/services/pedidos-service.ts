@@ -285,7 +285,7 @@ export async function cambiarEstadoPedido(
     }
 
     if (Number(pedido.cooperativa_id) !== cooperativaId) {
-      throw new ErrorDePedido(403, "La cooperativa no es dueña del pedido.");
+      throw new ErrorDePedido(404, "El pedido no existe.");
     }
 
     throw new ErrorDePedido(
