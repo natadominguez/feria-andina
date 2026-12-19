@@ -12,6 +12,9 @@ createdb -U postgres feria_andina
 psql -U postgres -d feria_andina -f api/schema.sql
 ```
 
+El esquema es idempotente; vuelve a ejecutarlo en una base existente para
+agregar las tablas de usuarios y sesiones.
+
 Instala, compila y ejecuta la API:
 
 ```powershell
@@ -28,14 +31,46 @@ Puerto predeterminado: `3000`. Para cambiarlo, define `$env:PORT` antes de
 ## Catálogo
 
 ```text
-GET http://localhost:3000/productos?cooperativaId=1&pagina=1
+GET http://localhost:3000/productos?pagina=1&nombre=miel
 ```
 
-- `cooperativaId`: obligatorio; entero positivo.
+- `cooperativaId`: opcional; si se omite, incluye productos de todas las
+  cooperativas.
+- `nombre`: opcional; búsqueda parcial sin distinguir mayúsculas; hasta 150
+  caracteres.
 - `pagina`: opcional; entero positivo, predeterminado `1`.
-- Devuelve hasta 20 productos activos por página, incluyendo `id`, `nombre`,
-  `precio`, `stock` y `descripcion` cuando existe.
+- Devuelve hasta 20 productos activos por página, con el nombre e ID de su
+  cooperativa.
 - Parámetros inválidos: `400` con `{ "error": "..." }`.
+
+## Autenticación y productos propios
+
+Registra una cuenta con `POST /autenticacion/registro` enviando `nombre`,
+`correo`, `contrasena` y `rol` (`cooperativa` o `comprador`). Luego inicia
+sesión con `POST /autenticacion/login` enviando correo y contraseña. La respuesta
+incluye el token Bearer y el rol reconocido. En rutas protegidas envíalo así:
+
+```text
+Authorization: Bearer <token>
+```
+
+Solo una cuenta cooperativa puede usar `GET` y `POST /cooperativas/productos`,
+`PATCH /cooperativas/productos/{productoId}` y
+`DELETE /cooperativas/productos/{productoId}`. La baja desactiva el producto;
+no lo elimina de la base ni de pedidos anteriores.
+
+## Panel de ventas
+
+Una cuenta con rol cooperativa puede consultar su resumen usando el token Bearer:
+
+```text
+GET /cooperativas/ventas
+Authorization: Bearer <token>
+```
+
+La respuesta contiene `ventasPorProducto` y `ventasPorMes`, con unidades e
+importe total. Los datos se limitan a la cooperativa autenticada; el panel se
+encuentra en **Mi cuenta** dentro de la aplicación web.
 
 ## Pedidos
 
@@ -49,10 +84,8 @@ Ejemplo de body:
 ```
 
 La creación usa el precio del catálogo y descuenta stock en una transacción.
-Respuestas principales: `201` creado, `400` body inválido, `409` producto
-inactivo, ajeno o sin stock. La ruta requiere autenticación; el servidor todavía
-no integra middleware para establecer la identidad y actualmente responderá
-`401`.
+Respuestas principales: `201` creado, `400` body inválido, `401` sesión ausente
+o inválida, `403` rol no permitido y `409` producto inactivo, ajeno o sin stock.
 
 ## Pruebas y tipos
 
