@@ -396,7 +396,7 @@ test("PATCH /pedidos/:pedidoId/estado responde 403 a compradores", async () => {
   await afirmarError(respuesta, 403);
 });
 
-test("PATCH /pedidos/:pedidoId/estado responde 403 si pertenece a otra cooperativa", async () => {
+test("PATCH /pedidos/:pedidoId/estado responde 404 si pertenece a otra cooperativa", async () => {
   const pool = {
     async query(sql) {
       if (sql.startsWith("UPDATE pedidos")) {
@@ -412,7 +412,7 @@ test("PATCH /pedidos/:pedidoId/estado responde 403 si pertenece a otra cooperati
     opcionesJson("PATCH", { estado: "preparado" }),
   );
 
-  await afirmarError(respuesta, 403);
+  await afirmarError(respuesta, 404);
 });
 
 test("PATCH /pedidos/:pedidoId/estado responde 404 si el pedido no existe", async () => {
