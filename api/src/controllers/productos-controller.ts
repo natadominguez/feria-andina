@@ -21,6 +21,7 @@ export function crearControladorProductos(pool: Pool) {
         pool,
         validacion.valor.cooperativaId,
         validacion.valor.pagina,
+        validacion.valor.nombre,
       );
       response.status(200).json(productos);
     } catch (error) {
