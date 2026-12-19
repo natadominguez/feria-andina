@@ -3,6 +3,76 @@ info:
   title: Feria Andina API
   version: 1.2.0
 paths:
+  /autenticacion/registro:
+    post:
+      summary: Registra una cooperativa o un comprador e inicia sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroUsuario'
+      responses:
+        '201':
+          description: Cuenta creada y sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+        '400':
+          description: Datos de registro inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ya existe una cuenta con ese correo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /autenticacion/login:
+    post:
+      summary: Inicia sesión y devuelve el rol de la cuenta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IniciarSesion'
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+        '400':
+          description: Credenciales con formato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Correo o contraseña incorrectos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /autenticacion/logout:
+    post:
+      summary: Cierra la sesión autenticada
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Sesión cerrada
+        '401':
+          description: Falta una sesión válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /cooperativas/{id}/productores:
     get:
       summary: Lista los productores de la cooperativa autenticada
@@ -44,20 +114,188 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /cooperativas/productos:
+    get:
+      summary: Lista los productos propios, incluidos los dados de baja
+      description: Requiere sesión autenticada con rol cooperativa.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de productos de la cooperativa autenticada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductoGestion'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es una cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Crea un producto para la cooperativa autenticada
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearProducto'
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductoGestion'
+        '400':
+          description: Datos de producto inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es una cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cooperativas/productos/{productoId}:
+    parameters:
+      - $ref: '#/components/parameters/ProductoId'
+    patch:
+      summary: Modifica un producto propio
+      description: Requiere sesión autenticada con rol cooperativa; un producto ajeno responde 404.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarProducto'
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductoGestion'
+        '400':
+          description: ID o body inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es una cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: El producto no existe en la cooperativa autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Da de baja un producto propio
+      description: Desactiva el producto para conservar las referencias de pedidos.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Producto dado de baja
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es una cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: El producto no existe o ya fue dado de baja
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cooperativas/ventas:
+    get:
+      summary: Consulta las ventas propias agrupadas por producto y por mes
+      description: Cuenta todos los pedidos confirmados, independientemente de su estado. Agrupa los meses en UTC.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Resumen de ventas de la cooperativa autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenVentas'
+        '401':
+          description: Falta autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es una cooperativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /productos:
     get:
-      summary: Lista los productos de una cooperativa
+      summary: Busca productos activos de todas las cooperativas o de una en particular
       parameters:
         - name: cooperativaId
           in: query
-          required: true
           schema: { type: integer, minimum: 1 }
+          description: Si se omite, incluye productos de todas las cooperativas.
+        - name: nombre
+          in: query
+          schema: { type: string, maxLength: 150 }
+          description: Búsqueda parcial, sin distinguir mayúsculas y minúsculas.
         - name: pagina
           in: query
           schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
-          description: Página de productos activos (20 por página)
+          description: Página de productos activos (20 por página), con el nombre de su cooperativa
           content:
             application/json:
               schema:
@@ -192,13 +430,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '403':
-          description: La cooperativa autenticada no es dueña del pedido
+          description: El usuario no tiene rol cooperativa
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Pedido inexistente
+          description: El pedido no existe o no pertenece a la cooperativa autenticada
           content:
             application/json:
               schema:
@@ -225,15 +463,194 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1 }
+    ProductoId:
+      name: productoId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
   schemas:
-    ProductoCatalogo:
+    RegistroUsuario:
       type: object
       additionalProperties: false
-      required: [id, nombre, precio, stock]
+      required: [nombre, correo, contrasena, rol]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 150
+        correo:
+          type: string
+          format: email
+          maxLength: 254
+        contrasena:
+          type: string
+          minLength: 10
+          maxLength: 128
+        rol:
+          type: string
+          enum: [cooperativa, comprador]
+    IniciarSesion:
+      type: object
+      additionalProperties: false
+      required: [correo, contrasena]
+      properties:
+        correo:
+          type: string
+          format: email
+          maxLength: 254
+        contrasena:
+          type: string
+          maxLength: 128
+    Sesion:
+      type: object
+      additionalProperties: false
+      required: [token, tipo, expiraEnSegundos, usuario]
+      properties:
+        token:
+          type: string
+        tipo:
+          type: string
+          enum: [Bearer]
+        expiraEnSegundos:
+          type: integer
+          minimum: 1
+        usuario:
+          type: object
+          additionalProperties: false
+          required: [id, nombre, correo, rol]
+          properties:
+            id:
+              type: integer
+              minimum: 1
+            nombre:
+              type: string
+            correo:
+              type: string
+              format: email
+            rol:
+              type: string
+              enum: [cooperativa, comprador]
+            cooperativaId:
+              type: integer
+              minimum: 1
+    CrearProducto:
+      type: object
+      additionalProperties: false
+      required: [nombre, precio, stock]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: [string, 'null']
+          maxLength: 5000
+        precio:
+          type: number
+          minimum: 0
+          maximum: 9999999999.99
+          multipleOf: 0.01
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    ActualizarProducto:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: [string, 'null']
+          maxLength: 5000
+        precio:
+          type: number
+          minimum: 0
+          maximum: 9999999999.99
+          multipleOf: 0.01
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    ProductoGestion:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, precio, stock, activo]
       properties:
         id:
           type: integer
           minimum: 1
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        precio:
+          type: number
+          minimum: 0
+        stock:
+          type: integer
+          minimum: 0
+        activo:
+          type: boolean
+    ResumenVentas:
+      type: object
+      additionalProperties: false
+      required: [ventasPorProducto, ventasPorMes]
+      properties:
+        ventasPorProducto:
+          type: array
+          items:
+            $ref: '#/components/schemas/VentaPorProducto'
+        ventasPorMes:
+          type: array
+          items:
+            $ref: '#/components/schemas/VentaPorMes'
+    VentaPorProducto:
+      type: object
+      additionalProperties: false
+      required: [productoId, nombre, unidades, total]
+      properties:
+        productoId:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+        unidades:
+          type: integer
+          minimum: 1
+        total:
+          type: number
+          minimum: 0
+    VentaPorMes:
+      type: object
+      additionalProperties: false
+      required: [mes, unidades, total]
+      properties:
+        mes:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        unidades:
+          type: integer
+          minimum: 1
+        total:
+          type: number
+          minimum: 0
+    ProductoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [id, cooperativaId, cooperativaNombre, nombre, precio, stock]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        cooperativaId:
+          type: integer
+          minimum: 1
+        cooperativaNombre:
+          type: string
         nombre:
           type: string
         descripcion:
