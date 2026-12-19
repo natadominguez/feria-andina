@@ -1,4 +1,4 @@
-# Manos de la Quebrada
+# Feria Andina
 
 Proyecto para la cooperativa **Manos de la Quebrada**: una API de catálogo y
 pedidos, junto con módulos de interfaz React/TypeScript para consultar
