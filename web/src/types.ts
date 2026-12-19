@@ -5,4 +5,6 @@ export interface Producto {
   stock: number;
   descripcion?: string;
   imagenUrl?: string;
+  cooperativaId?: number;
+  cooperativaNombre?: string;
 }
