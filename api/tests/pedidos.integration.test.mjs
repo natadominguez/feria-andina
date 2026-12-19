@@ -153,3 +153,79 @@ test(
     });
   },
 );
+
+test(
+  "GET /cooperativas/ventas agrupa los pedidos propios por producto y mes",
+  { skip: skipReason },
+  async () => {
+    await conBaseAislada(3, async (pool, cooperativaId, productoId) => {
+      const segundoProducto = await pool.query(
+        `INSERT INTO productos (cooperativa_id, nombre, precio, stock)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id`,
+        [cooperativaId, "Segundo producto", "4.00", 1],
+      );
+      const segundoProductoId = Number(segundoProducto.rows[0].id);
+      const appComprador = crearApp(pool, usuarioComprador);
+      const primerPedido = await request(appComprador)
+        .post("/pedidos")
+        .send({
+          cooperativaId,
+          items: [
+            { productoId, cantidad: 2 },
+            { productoId: segundoProductoId, cantidad: 1 },
+          ],
+        });
+      const segundoPedido = await request(appComprador)
+        .post("/pedidos")
+        .send({
+          cooperativaId,
+          items: [{ productoId, cantidad: 1 }],
+        });
+
+      assert.equal(primerPedido.status, 201);
+      assert.equal(segundoPedido.status, 201);
+      await pool.query(
+        "UPDATE pedidos SET created_at = $1 WHERE id = $2",
+        ["2025-01-15T12:00:00Z", primerPedido.body.id],
+      );
+      await pool.query(
+        "UPDATE pedidos SET created_at = $1 WHERE id = $2",
+        ["2025-02-15T12:00:00Z", segundoPedido.body.id],
+      );
+
+      const autenticarCooperativa = (_request, _response, next) => {
+        _request.usuario = {
+          id: 8,
+          rol: "cooperativa",
+          cooperativaId,
+        };
+        next();
+      };
+      const resumen = await request(crearApp(pool, autenticarCooperativa))
+        .get("/cooperativas/ventas");
+
+      assert.equal(resumen.status, 200);
+      assert.deepEqual(resumen.body, {
+        ventasPorProducto: [
+          {
+            productoId,
+            nombre: "Producto de integración",
+            unidades: 3,
+            total: 37.5,
+          },
+          {
+            productoId: segundoProductoId,
+            nombre: "Segundo producto",
+            unidades: 1,
+            total: 4,
+          },
+        ],
+        ventasPorMes: [
+          { mes: "2025-01", unidades: 3, total: 29 },
+          { mes: "2025-02", unidades: 1, total: 12.5 },
+        ],
+      });
+    });
+  },
+);
